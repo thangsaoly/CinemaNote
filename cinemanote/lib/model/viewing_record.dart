@@ -5,7 +5,7 @@ import 'package:cinemanote/model/opinion.dart';
 class ViewingRecord {
   final MediaTitle title;
   final DateTime watchedAt;
-  final DateTime updatedAt;
+  DateTime updatedAt;  // refreshed on every change (episode tick, opinion)
   final Set<Episode> watchedEpisodes;
   Opinion? opinion;
   

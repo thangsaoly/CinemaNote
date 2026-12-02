@@ -428,16 +428,16 @@ main
 
 ## Definition of Done
 
-- [ ] All 6 model files merged to `main` (one class or enum per file)  
-- [ ] Folders are `lib/model/`, `lib/service/` and `test/service/`  
-- [ ] `catalogue.json` has at least 12 movies and 3 TV shows, and is listed in `pubspec.yaml`  
-- [ ] `WatchlistService` and the catalogue loader cover rules S1 to S10  
-- [ ] `ViewingService` covers rules V1 to V16  
-- [ ] Default `widget_test.dart` removed or replaced  
-- [ ] `flutter test` passes with **0 failures**  
-- [ ] At least **one test per rule** (normal, invalid and boundary cases where they apply)  
-- [ ] No business logic in any screen or widget file  
-- [ ] Each of us has reviewed the other's PR
+- [x] All 6 model files merged to `main` (one class or enum per file)  
+- [x] Folders are `lib/model/`, `lib/service/` and `test/service/`  
+- [x] `catalogue.json` has at least 12 movies and 3 TV shows, and is listed in `pubspec.yaml`  
+- [x] `WatchlistService` and the catalogue loader cover rules S1 to S10  
+- [x] `ViewingService` covers rules V1 to V16  
+- [x] Default `widget_test.dart` removed
+- [x] `flutter test` passes with **0 failures** (61 tests, 2026-12-02)  
+- [x] At least **one test per rule** (S1–S10, V1–V16; normal, invalid and boundary cases)  
+- [x] No business logic in any screen or widget file (no screens yet — Milestone 3)  
+- [ ] Each of us has reviewed the other's PR ← **will do PRs in next milestone -- ignore for now**
 
 ---
 
