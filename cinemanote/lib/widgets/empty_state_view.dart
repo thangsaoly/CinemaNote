@@ -1,7 +1,7 @@
 import 'package:cinemanote/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-/// Phase 0 stub — final polish lands in Track A.
+// Message shown when a list is empty (Discover, Watchlist, Diary).
 class EmptyStateView extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -21,10 +21,9 @@ class EmptyStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 48, color: AppTheme.mutedText),
             const SizedBox(height: AppTheme.spaceMd),
@@ -45,10 +44,7 @@ class EmptyStateView extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppTheme.spaceLg),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),

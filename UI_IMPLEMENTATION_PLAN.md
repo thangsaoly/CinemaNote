@@ -3,6 +3,7 @@
 A step-by-step coding plan to build all 5 Flutter screens, wire every button and list to `WatchlistService` and `ViewingService`, and split work between **Sokthearith** and **Saoly** so both can code **in parallel with zero merge conflicts**.
 
 > **Project Rules (Never Break These):**
+>
 > - **100% offline** — bundled `assets/catalogue.json`, local posters, local Inter font (no `google_fonts`, no HTTP).
 > - **No state-management packages** — `StatefulWidget`, `setState`, callbacks, and `Navigator` only.
 > - **Zero business logic in UI** — screens only call service methods, show returned `String?` errors via `SnackBar`, and refresh via `setState`.
@@ -96,17 +97,18 @@ The goal of Phase 0 is to create the theme, app shell, and **typed widget stubs*
 
 ### Tasks
 
-- [ ] **Assets & `pubspec.yaml`**
+- [X] **Assets & `pubspec.yaml`**
   - Add Inter `.ttf` files under `assets/fonts/` (Regular, Medium, SemiBold, Bold) and register in `pubspec.yaml`.
   - Add `assets/posters/` folder (export posters from Figma or add placeholders; register `- assets/posters/` in `pubspec.yaml`).
-- [ ] **`lib/theme/app_theme.dart`**
+  - Poster files are named `<title-id>.jpg` to match `posterAsset` in `catalogue.json`. Titles whose file is missing fall back to `"No artwork"`.
+- [X] **`lib/theme/app_theme.dart`**
   - Define the dark "Afterglow" `ThemeData` (background, card surface, primary accent, border, text styles, corner radii, `fontFamily: 'Inter'`).
-- [ ] **`lib/utils/date_formatter.dart`**
+- [X] **`lib/utils/date_formatter.dart`**
   - Single helper `String formatDate(DateTime date)` → e.g. `"Dec 2, 2026"` so Movie Details (`Watched on [date]`) and Diary (`Watched [date]` / `Updated [date]`) format dates identically.
-- [ ] **`lib/main.dart` & `lib/app_shell.dart`**
+- [X] **`lib/main.dart` & `lib/app_shell.dart`**
   - `main.dart` loads `CatalogueLoader.loadFromAssets()` asynchronously (shows a clean loading indicator, handles error gracefully), constructs `WatchlistService` + `ViewingService`, sets `watchlistService.isCompleted = viewingService.isCompleted`, and renders `AppShell`.
   - `AppShell` mounts `DiscoverScreen`, `WatchlistScreen`, and `DiaryScreen` via bottom navigation.
-- [ ] **Create empty/stub files with FINAL constructor signatures** (see Section 4 below) for all screens and shared widgets so both branches compile cleanly from minute one.
+- [X] **Create empty/stub files with FINAL constructor signatures** (see Section 4 below) for all screens and shared widgets so both branches compile cleanly from minute one.
 
 > **Checkpoint:** Run `flutter run` on `main`. The app boots offline, loads `catalogue.json`, and switches between 3 placeholder tabs with zero errors.
 
@@ -207,20 +209,23 @@ class EmptyStateView extends StatelessWidget {
 ## 5. Parallel Coding Tracks (Phase 1 — Work Independently)
 
 Once `feature/ui-foundation` is merged to `main`, create two separate branches:
+
 - **Sokthearith:** `git checkout -b feature/catalogue-watchlist-ui`
-- **Saoly:** `git checkout -b feature/viewing-diary-ui`
+- **Saoly:** `git checkout -                                     b feature/viewing-diary-ui`
 
 ---
 
 ### Track A — Sokthearith (`Catalogue, Details & Watchlist`)
 
 #### A1. Reusable Widgets (`lib/widgets/`)
-- [ ] **`poster_image.dart`**: Renders `Image.asset(assetPath!, fit: BoxFit.cover, errorBuilder: ...)` when non-null, and falls back to a styled `"No artwork"` placeholder box when `assetPath == null` OR if the asset file fails to load (covers rule **S9** safely).
-- [ ] **`empty_state_view.dart`**: Centered icon, bold title, muted subtitle, and optional CTA button (reused in Discover No Results, Empty Watchlist, Empty Diary).
-- [ ] **`media_type_filter_bar.dart`**: 3 chips — `All` (`null`), `Movies` (`MediaType.movie`), `TV` (`MediaType.tv`). Calls `onChanged(MediaType?)`.
-- [ ] **`app_bottom_navigation.dart`**: 3-tab bottom bar (`Discover`, `Watchlist`, `Diary`).
+
+- [X] **`poster_image.dart`**: Renders `Image.asset(assetPath!, fit: BoxFit.cover, errorBuilder: ...)` when non-null, and falls back to a styled `"No artwork"` placeholder box when `assetPath == null` OR if the asset file fails to load (covers rule **S9** safely).
+- [X] **`empty_state_view.dart`**: Centered icon, bold title, muted subtitle, and optional CTA button (reused in Discover No Results, Empty Watchlist, Empty Diary).
+- [X] **`media_type_filter_bar.dart`**: 3 chips — `All` (`null`), `Movies` (`MediaType.movie`), `TV` (`MediaType.tv`). Calls `onChanged(MediaType?)`.
+- [X] **`app_bottom_navigation.dart`**: 3-tab bottom bar (`Discover`, `Watchlist`, `Diary`).
 
 #### A2. `DiscoverScreen` (`lib/screens/discover_screen.dart`)
+
 - **State:** `String _query = ''`, `MediaType? _selectedType`, `TextEditingController _searchController`.
 - **Service wiring:**
   - Every build/change calls `widget.watchlistService.search(_query, type: _selectedType)` (**S1**).
@@ -232,6 +237,7 @@ Once `feature/ui-foundation` is merged to `main`, create two separate branches:
   - Tapping a tile navigates to `TitleDetailsScreen` (and calls `setState(() {})` on return).
 
 #### A3. `WatchlistScreen` (`lib/screens/watchlist_screen.dart`)
+
 - **State:** `MediaType? _selectedType`.
 - **Service wiring:**
   - Reads `widget.watchlistService.list(type: _selectedType)` (already sorted newest `addedAt` first, **S6–S7**).
@@ -245,7 +251,9 @@ Once `feature/ui-foundation` is merged to `main`, create two separate branches:
     - When filtered and empty: `"No movies/TV shows saved"` with option to switch back to `All`.
 
 #### A4. `TitleDetailsScreen` (`lib/screens/title_details_screen.dart`)
+
 Handles **both** Movie and TV views via `widget.title.isMovie`.
+
 - **Service wiring:**
   - `final isInWatchlist = widget.watchlistService.contains(id);`
   - `final isCompleted = widget.viewingService.isCompleted(id);`
@@ -262,6 +270,7 @@ Handles **both** Movie and TV views via `widget.title.isMovie`.
     - Render `EpisodeChecklistSection(show: title, viewingService: viewingService, onChanged: _refresh)`.
   - **CRITICAL Inline Star Wiring Rule (`MILESTONE_2.md`):**
     - When tapping a star (or Clear) directly on `TitleDetailsScreen`, **preserve the existing review**:
+
       ```dart
       final currentReview = widget.viewingService.record(id)?.opinion?.review;
       final err = widget.viewingService.saveOpinion(
@@ -270,6 +279,7 @@ Handles **both** Movie and TV views via `widget.title.isMovie`.
         review: currentReview,
       );
       ```
+
       *(If you omit `review:`, `saveOpinion` treats it as `null` and wipes the saved review!)*
 
 ---
@@ -277,12 +287,14 @@ Handles **both** Movie and TV views via `widget.title.isMovie`.
 ### Track B — Saoly (`Tracking, Diary & Review Editor`)
 
 #### B1. `StarRatingInput` (`lib/widgets/star_rating_input.dart`)
+
 - Renders 5 star icons (filled vs outlined based on `rating ?? 0`).
 - When `!readOnly`: tapping star `i` (1–5) calls `onChanged?.call(i)`.
 - When `showClear && rating != null`: displays a compact `"Clear"` button that calls `onChanged?.call(null)`.
 - Reused in `TitleDetailsScreen`, `ReviewEditorScreen`, and `DiaryScreen` (`readOnly: true`).
 
 #### B2. `TvProgressSection` (`lib/widgets/tv_progress_section.dart`)
+
 - Displays status badge:
   - `isCompleted == true` → `"Completed"`
   - `watchedCount > 0` → `"Watching"`
@@ -291,6 +303,7 @@ Handles **both** Movie and TV views via `widget.title.isMovie`.
 - Handles `totalCount == 0` cleanly (`"0 of 0 episodes"`, `0%`, never Completed — **V7**).
 
 #### B3. `EpisodeChecklistSection` (`lib/widgets/episode_checklist_section.dart`)
+
 - Groups `show.episodes` by `episode.season` (sorted ascending by season, then `episodeNumber`).
 - Reads `final watched = viewingService.record(show.id)?.watchedEpisodes ?? {};`.
 - On checkbox tap for `episode`:
@@ -305,6 +318,7 @@ Handles **both** Movie and TV views via `widget.title.isMovie`.
   - If an error string is returned → show `SnackBar`. Otherwise call `onChanged()`.
 
 #### B4. `ReviewEditorScreen` (`lib/screens/review_editor_screen.dart`)
+
 - **State (`initState`):**
   - Pre-fill from `final existing = widget.viewingService.record(widget.title.id)?.opinion;`
   - `int? _rating = existing?.rating;`
@@ -321,6 +335,7 @@ Handles **both** Movie and TV views via `widget.title.isMovie`.
   - AppBar (`Cancel`, `"Review"`, `Save`), compact title card using `PosterImage`, `StarRatingInput(showClear: true)`, multiline `TextField`, character counter, and secondary `"Clear Rating & Review"` button.
 
 #### B5. `DiaryScreen` (`lib/screens/diary_screen.dart`)
+
 - **Service wiring:**
   - Reads `final records = widget.viewingService.diary();` (already sorted newest `updatedAt` first, **V16**).
 - **UI & Edge States:**
@@ -342,51 +357,52 @@ Handles **both** Movie and TV views via `widget.title.isMovie`.
 
 Verify every single Milestone 2 method is connected to at least one screen:
 
-| Service Method | Connected Screen / Widget | Owner |
-| :--- | :--- | :--- |
-| `CatalogueLoader.loadFromAssets()` | `main.dart` startup | Together |
-| `WatchlistService.isCompleted = ...` | `main.dart` wiring | Together |
-| `WatchlistService.search(query, type:)` | `DiscoverScreen` | Sokthearith |
-| `WatchlistService.add(titleId)` | `TitleDetailsScreen` | Sokthearith |
-| `WatchlistService.remove(titleId)` | `TitleDetailsScreen`, `WatchlistScreen` | Sokthearith |
-| `WatchlistService.contains(titleId)` | `TitleDetailsScreen` | Sokthearith |
-| `WatchlistService.list(type:)` | `WatchlistScreen` | Sokthearith |
-| `ViewingService.markMovieWatched(id)` | `TitleDetailsScreen` (Movie) | Sokthearith |
-| `ViewingService.record(id)` | `TitleDetailsScreen`, `ReviewEditorScreen` | Both |
-| `ViewingService.tickEpisode(showId, epId)` | `EpisodeChecklistSection` | Saoly |
-| `ViewingService.untickEpisode(showId, epId)` | `EpisodeChecklistSection` (with V10 dialog) | Saoly |
-| `ViewingService.progress(showId)` | `TvProgressSection`, `DiaryScreen` | Saoly |
-| `ViewingService.isCompleted(id)` | `TitleDetailsScreen`, `TvProgressSection` | Both |
-| `ViewingService.saveOpinion(id, ...)` | `TitleDetailsScreen` (stars), `ReviewEditorScreen` | Both |
-| `ViewingService.clearOpinion(id)` | `ReviewEditorScreen` | Saoly |
-| `ViewingService.diary()` | `DiaryScreen` | Saoly |
+| Service Method                                 | Connected Screen / Widget                              | Ownerx`     |
+| :--------------------------------------------- | :----------------------------------------------------- | :---------- |
+| `CatalogueLoader.loadFromAssets()`           | `main.dart` startup                                  | Together    |
+| `WatchlistService.isCompleted = ...`         | `main.dart` wiring                                   | Together    |
+| `WatchlistService.search(query, type:)`      | `DiscoverScreen`                                     | Sokthearith |
+| `WatchlistService.add(titleId)`              | `TitleDetailsScreen`                                 | Sokthearith |
+| `WatchlistService.remove(titleId)`           | `TitleDetailsScreen`, `WatchlistScreen`            | Sokthearith |
+| `WatchlistService.contains(titleId)`         | `TitleDetailsScreen`                                 | Sokthearith |
+| `WatchlistService.list(type:)`               | `WatchlistScreen`                                    | Sokthearith |
+| `ViewingService.markMovieWatched(id)`        | `TitleDetailsScreen` (Movie)                         | Sokthearith |
+| `ViewingService.record(id)`                  | `TitleDetailsScreen`, `ReviewEditorScreen`         | Both        |
+| `ViewingService.tickEpisode(showId, epId)`   | `EpisodeChecklistSection`                            | Saoly       |
+| `ViewingService.untickEpisode(showId, epId)` | `EpisodeChecklistSection` (with V10 dialog)          | Saoly       |
+| `ViewingService.progress(showId)`            | `TvProgressSection`, `DiaryScreen`                 | Saoly       |
+| `ViewingService.isCompleted(id)`             | `TitleDetailsScreen`, `TvProgressSection`          | Both        |
+| `ViewingService.saveOpinion(id, ...)`        | `TitleDetailsScreen` (stars), `ReviewEditorScreen` | Both        |
+| `ViewingService.clearOpinion(id)`            | `ReviewEditorScreen`                                 | Saoly       |
+| `ViewingService.diary()`                     | `DiaryScreen`                                        | Saoly       |
 
 ---
 
 ## 7. Phase 2 — Merge, Integration & QA (Together)
 
 ### Merge Order (Zero Conflicts)
+
 1. **PR 1 (Thearith):** `feature/catalogue-watchlist-ui` → Saoly reviews & merges to `main`.
 2. **PR 2 (Saoly):** `feature/viewing-diary-ui` → rebase/merge `main`, Thearith reviews & merges to `main`.
 3. Because every file had one owner and Phase 0 locked the constructor signatures, **both PRs should merge cleanly with zero conflicts**.
 
 ### End-to-End Test Walkthrough (Run Together on Airplane Mode)
 
-- [ ] **Journey 1 (US-1):** Search `"godfather"` with spaces/uppercase → finds movie; filter `TV` → only shows; search `"zzzz"` → `"No matches"` + Clear works; confirm at least 1 title displays `"No artwork"` placeholder.
-- [ ] **Journey 2 (US-2):** Add `Inception` & `Breaking Bad` to Watchlist → Watchlist shows newest added first → filter by `TV` → remove one → remove last → `"Nothing saved yet"` + `Browse Discover` jumps to Discover tab.
-- [ ] **Journey 3 (US-3):** Add `The Godfather` to Watchlist → open Details → tap `Mark as Watched` → confirm it **disappears from Watchlist**, shows `"Watched on [date]"`, and trying to re-add to Watchlist is rejected (`"You already watched this."`).
+- [ ] **Journey 1 (US-1):** Search `"taxi driver"` with spaces/uppercase → finds movie; filter `TV` → only shows; search `"zzzz"` → `"No matches"` + Clear works; confirm at least 1 title displays `"No artwork"` placeholder.
+- [ ] **Journey 2 (US-2):** Add `Dune: Part Two` & `Breaking Bad` to Watchlist → Watchlist shows newest added first → filter by `TV` → remove one → remove last → `"Nothing saved yet"` + `Browse Discover` jumps to Discover tab.
+- [ ] **Journey 3 (US-3):** Add `Taxi Driver` to Watchlist → open Details → tap `Mark as Watched` → confirm it **disappears from Watchlist**, shows `"Watched on [date]"`, and trying to re-add to Watchlist is rejected (`"You already watched this."`).
 - [ ] **Journey 4 (US-4):** Add `Breaking Bad` to Watchlist → tick E1 (`Watching`, `1 of 6`, appears in Diary) → untick E1 → confirm `"Remove from Diary?"` dialog appears → Cancel keeps E1 → Remove deletes it from Diary → tick all 6 episodes → switches to `Completed` and **disappears from Watchlist** → untick E6 → returns to `Watching` and does **NOT** reappear in Watchlist.
 - [ ] **Journey 5 (US-5):** Open `ReviewEditorScreen` → type 501 chars → counter turns red & `Save` disables → shorten to ≤500 & pick 4 stars → `Save` → returns to Details with updated stars/review → tap star directly on Details → confirm **review is NOT wiped** → open editor & tap `Clear Rating & Review` → opinion clears while watched status/episodes stay intact.
 - [ ] **Journey 6 (US-6):** Open `Diary` → confirm newest updated item is at the top → tap a diary card → opens `TitleDetailsScreen`.
-- [ ] **Offline & Tests:** Turn on **Airplane Mode**, reinstall app, repeat above; run `flutter test` (all 61 service tests + new smoke widget tests pass with 0 failures) and `flutter analyze` (0 errors).
+- [ ] **Offline & Tests:** Turn on **Airplane Mode**, reinstall app, repeat above; run `flutter test` (all 60 service tests + new smoke widget tests pass with 0 failures) and `flutter analyze` (0 errors).
 
 ---
 
 ## 8. Suggested Timeline
 
-| Phase | Owner | Work |
-| :--- | :--- | :--- |
-| **Day 1 (1–2h)** | Together | Phase 0: theme, fonts/posters setup, `main.dart`, `AppShell`, widget stubs → merge `feature/ui-foundation` |
-| **Days 2–4** | Sokthearith (Track A) | `PosterImage`, `EmptyStateView`, `MediaTypeFilterBar`, `AppBottomNavigation`, `DiscoverScreen`, `WatchlistScreen`, `TitleDetailsScreen` |
-| **Days 2–4** | Saoly (Track B) | `StarRatingInput`, `TvProgressSection`, `EpisodeChecklistSection` (with V10 dialog), `ReviewEditorScreen`, `DiaryScreen` |
-| **Day 5** | Together | Cross-review PRs, merge both branches, run full End-to-End QA in Airplane Mode, add basic widget smoke tests |
+| Phase                   | Owner                 | Work                                                                                                                                                  |
+| :---------------------- | :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Day 1 (1–2h)** | Together              | Phase 0: theme, fonts/posters setup, `main.dart`, `AppShell`, widget stubs → merge `feature/ui-foundation`                                     |
+| **Days 2–4**     | Sokthearith (Track A) | `PosterImage`, `EmptyStateView`, `MediaTypeFilterBar`, `AppBottomNavigation`, `DiscoverScreen`, `WatchlistScreen`, `TitleDetailsScreen` |
+| **Days 2–4**     | Saoly (Track B)       | `StarRatingInput`, `TvProgressSection`, `EpisodeChecklistSection` (with V10 dialog), `ReviewEditorScreen`, `DiaryScreen`                    |
+| **Day 5**         | Together              | Cross-review PRs, merge both branches, run full End-to-End QA in Airplane Mode, add basic widget smoke tests                                          |

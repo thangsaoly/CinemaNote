@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Phase 0 stub — final polish lands in Track A.
+// Bottom tabs: 0 Discover, 1 Watchlist, 2 Diary.
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTabSelected;
