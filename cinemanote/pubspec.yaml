@@ -33,6 +33,7 @@ flutter:
   assets:
     - assets/catalogue.json
     - assets/posters/
+    - assets/branding/
 
   fonts:
     - family: Inter
