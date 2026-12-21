@@ -3,6 +3,7 @@ import 'package:cinemanote/service/catalogue_loader.dart';
 import 'package:cinemanote/service/viewing_service.dart';
 import 'package:cinemanote/service/watchlist_service.dart';
 import 'package:cinemanote/theme/app_theme.dart';
+import 'package:cinemanote/widgets/app_logo.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -69,7 +70,29 @@ class _CinemaNoteAppState extends State<CinemaNoteApp> {
   Widget _buildHome() {
     if (_isLoading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppLogo(size: 104),
+              SizedBox(height: AppTheme.spaceLg),
+              Text(
+                'CinemaNote',
+                style: TextStyle(
+                  color: AppTheme.textPrimary,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              SizedBox(height: AppTheme.spaceLg),
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+            ],
+          ),
+        ),
       );
     }
 
