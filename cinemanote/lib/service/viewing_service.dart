@@ -27,7 +27,7 @@ class ViewingService {
     if (!title.isMovie) return 'Not a movie.';                 // V1
     if (_records.containsKey(titleId)) return 'Already watched.'; // V1
 
-    _records[titleId] = ViewingRecord(title: title, watchedAt: now()); // V2
+    _records[titleId] = ViewingRecord(media: title, watchedAt: now()); // V2
     watchlist.remove(titleId);                                 // V2
     return null;
   }
@@ -44,7 +44,7 @@ class ViewingService {
     if (record == null) {
       // first tick creates the record; watchedAt = updatedAt = now
       _records[showId] = ViewingRecord(
-        title: show,
+        media: show,
         watchedAt: now(),
         watchedEpisodes: {episode},
       );
@@ -103,6 +103,11 @@ class ViewingService {
 
   ViewingRecord? record(String titleId) {
     return _records[titleId];
+  }
+
+  /// Clears progress, dates and opinion so a title can be watched again.
+  void resetViewing(String titleId) {
+    _records.remove(titleId);
   }
 
   // Opinion

@@ -169,7 +169,7 @@ void main() {
     });
 
     testWidgets(
-      'V2 Mark as Watched removes from watchlist; S4 re-add is refused',
+      'V2 Mark as Watched removes from watchlist; re-add asks to rewatch',
       (tester) async {
         watchlist.add('movie-1');
         await pumpDetails(tester, 'movie-1');
@@ -181,12 +181,52 @@ void main() {
         expect(find.text('Mark as Watched'), findsNothing);
         expect(find.text('Rate or Review'), findsOneWidget);
 
+        // No: keeps the watched record and stays off the watchlist.
         await tester.tap(find.text('Add to Watchlist'));
-        await tester.pump();
-        expect(find.text('You already watched this.'), findsOneWidget);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('already watched. Do you want to rewatch it?'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('No'));
+        await tester.pumpAndSettle();
         expect(watchlist.contains('movie-1'), isFalse);
+        expect(viewing.record('movie-1'), isNotNull);
+
+        // Yes: resets viewing data and adds to watchlist.
+        await tester.tap(find.text('Add to Watchlist'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Yes'));
+        await tester.pumpAndSettle();
+        expect(watchlist.contains('movie-1'), isTrue);
+        expect(viewing.record('movie-1'), isNull);
+        expect(find.text('Remove from Watchlist'), findsOneWidget);
+        expect(find.text('Mark as Watched'), findsOneWidget);
       },
     );
+
+    testWidgets('completed TV show re-add asks rewatch and resets episodes', (
+      tester,
+    ) async {
+      viewing.tickEpisode('show-1', 'show-1-s1e1');
+      viewing.tickEpisode('show-1', 'show-1-s1e2');
+      await pumpDetails(tester, 'show-1');
+      expect(find.text('Completed'), findsOneWidget);
+
+      await tester.tap(find.text('Add to Watchlist'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('TV show is already watched'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+
+      expect(viewing.record('show-1'), isNull);
+      expect(watchlist.contains('show-1'), isTrue);
+      expect(find.text('0 of 2 episodes'), findsOneWidget);
+      expect(find.text('Remove from Watchlist'), findsOneWidget);
+    });
 
     testWidgets('inline star keeps the saved review', (tester) async {
       viewing.markMovieWatched('movie-1');

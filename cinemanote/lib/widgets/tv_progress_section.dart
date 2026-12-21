@@ -18,17 +18,23 @@ class TvProgressSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final clampedProgress = progress.clamp(0.0, 1.0);
-    final statusLabel = isCompleted
-        ? 'Completed'
-        : watchedCount > 0
-            ? 'Watching'
-            : 'Unwatched';
-    final statusColor = isCompleted
-        ? AppTheme.success
-        : watchedCount > 0
-            ? AppTheme.primary
-            : AppTheme.mutedText;
+    final isEmpty = totalCount == 0; // V7: never Completed with 0 episodes
+    final safeWatched = isEmpty ? 0 : watchedCount;
+    final clampedProgress = isEmpty ? 0.0 : progress.clamp(0.0, 1.0);
+    final statusLabel = isEmpty
+        ? 'Unwatched'
+        : isCompleted
+            ? 'Completed'
+            : safeWatched > 0
+                ? 'Watching'
+                : 'Unwatched';
+    final statusColor = isEmpty
+        ? AppTheme.mutedText
+        : isCompleted
+            ? AppTheme.success
+            : safeWatched > 0
+                ? AppTheme.primary
+                : AppTheme.mutedText;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +68,7 @@ class TvProgressSection extends StatelessWidget {
         ),
         const SizedBox(height: AppTheme.spaceSm),
         Text(
-          '$watchedCount of $totalCount episodes',
+          '$safeWatched of $totalCount episodes',
           style: const TextStyle(color: AppTheme.textSecondary),
         ),
         const SizedBox(height: AppTheme.spaceSm),
