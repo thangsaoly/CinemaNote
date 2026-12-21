@@ -7,6 +7,7 @@ class StarRatingInput extends StatelessWidget {
   final ValueChanged<int?>? onChanged;
   final bool showClear;
   final bool readOnly;
+  final double size;
 
   const StarRatingInput({
     super.key,
@@ -14,6 +15,7 @@ class StarRatingInput extends StatelessWidget {
     this.onChanged,
     this.showClear = false,
     this.readOnly = false,
+    this.size = 28,
   });
 
   @override
@@ -30,7 +32,7 @@ class StarRatingInput extends StatelessWidget {
               padding: const EdgeInsets.all(2),
               child: Icon(
                 i <= current ? Icons.star_rounded : Icons.star_outline_rounded,
-                size: 28,
+                size: size,
                 color: i <= current ? AppTheme.primary : AppTheme.mutedText,
               ),
             ),

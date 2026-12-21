@@ -24,7 +24,7 @@ void main() {
     watchlist.isCompleted = service.isCompleted;
   });
 
-  List<String> diaryIds() => service.diary().map((r) => r.title.id).toList();
+  List<String> diaryIds() => service.diary().map((r) => r.media.id).toList();
 
   group('V1 mark movie watched', () {
     test('marks a movie watched', () {
