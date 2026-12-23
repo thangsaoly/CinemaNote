@@ -42,10 +42,9 @@ class EmptyStateView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppTheme.mutedText),
             ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppTheme.spaceLg),
+            const SizedBox(height: AppTheme.spaceLg),
+            if (actionLabel != null)
               FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
           ],
         ),
       ),

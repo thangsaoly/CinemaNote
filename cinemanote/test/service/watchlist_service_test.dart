@@ -8,12 +8,7 @@ void main() {
   late WatchlistService service;
 
   setUp(() {
-    // fake clock: each call is 1 minute later, so the order is always the same
-    var minute = 0;
-    service = WatchlistService(fakeCatalogue(), now: () {
-      minute++;
-      return DateTime(2026, 1, 1, 0, minute);
-    });
+    service = WatchlistService(fakeCatalogue()); // a new service for each test
   });
 
   List<String> searchIds(String query, {MediaType? type}) {

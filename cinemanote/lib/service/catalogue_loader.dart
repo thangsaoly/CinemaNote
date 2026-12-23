@@ -5,12 +5,15 @@ import 'package:cinemanote/model/media_title.dart';
 import 'package:cinemanote/model/media_type.dart';
 import 'package:flutter/services.dart';
 
+// Reads assets/catalogue.json and turns it into MediaTitle objects.
 class CatalogueLoader {
+  // reading a file takes time, so we await it
   static Future<List<MediaTitle>> loadFromAssets() async {
     final json = await rootBundle.loadString('assets/catalogue.json');
     return parse(json);
   }
 
+  // jsonDecode turns the text into maps and lists
   static List<MediaTitle> parse(String json) {
     final data = jsonDecode(json);
     final List titles = data['titles'];
@@ -19,7 +22,7 @@ class CatalogueLoader {
   }
 
   static MediaTitle _toMediaTitle(Map<String, dynamic> item) {
-    final List episodes = item['episodes'] ?? [];
+    final List episodes = item['episodes'] ?? []; // no episodes = empty list
 
     return MediaTitle(
       id: item['id'],

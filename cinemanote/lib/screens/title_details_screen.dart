@@ -40,7 +40,7 @@ class _TitleDetailsScreenState extends State<TitleDetailsScreen> {
   }
 
   // show the service's error, or refresh if it worked
-  void _handle(String? error) {
+  void _showErrorOrRefresh(String? error) {
     if (error != null) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(error)));
@@ -49,48 +49,53 @@ class _TitleDetailsScreenState extends State<TitleDetailsScreen> {
     _refresh();
   }
 
-  Future<void> _toggleWatchlist() async {
-    if (widget.watchlistService.contains(_id)) {
-      widget.watchlistService.remove(_id); // S5
-      _refresh();
-      return;
-    }
+  void _removeFromWatchlist() {
+    widget.watchlistService.remove(_id);
+    _refresh();
+  }
 
+  Future<void> _addToWatchlist() async {
+    // already watched: ask first, then start again from zero
     if (widget.viewingService.isCompleted(_id)) {
-      final rewatch = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Already watched'),
-          content: Text(
-            'This ${widget.title.isMovie ? 'movie' : 'TV show'} is already '
-            'watched. Do you want to rewatch it?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('No'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Yes'),
-            ),
-          ],
-        ),
-      );
-      if (rewatch != true || !mounted) return;
+      final rewatch = await _askRewatch();
+      if (rewatch != true) return; // No, or tapped outside the dialog
+      if (!mounted) return; // the screen was closed while waiting
 
       widget.viewingService.resetViewing(_id);
-      _handle(widget.watchlistService.add(_id));
-      return;
     }
 
-    _handle(widget.watchlistService.add(_id)); // S3
+    _showErrorOrRefresh(widget.watchlistService.add(_id));
+  }
+
+  // the dialog returns true for Yes and false for No
+  Future<bool?> _askRewatch() {
+    final type = widget.title.isMovie ? 'movie' : 'TV show';
+
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Already watched'),
+        content: Text(
+          'This $type is already watched. Do you want to rewatch it?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('No'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Yes'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _rate(int? rating) {
     // pass the current review too, otherwise saveOpinion wipes it
     final review = widget.viewingService.record(_id)?.opinion?.review;
-    _handle(
+    _showErrorOrRefresh(
       widget.viewingService.saveOpinion(_id, rating: rating, review: review),
     );
   }
@@ -119,72 +124,11 @@ class _TitleDetailsScreenState extends State<TitleDetailsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTheme.spaceMd),
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PosterImage(
-                assetPath: title.posterAsset,
-                width: 110,
-                height: 165,
-              ),
-              const SizedBox(width: AppTheme.spaceMd),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppTheme.spaceSm,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.card,
-                        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                        border: Border.all(color: AppTheme.border),
-                      ),
-                      child: Text(
-                        title.isMovie ? 'MOVIE' : 'TV',
-                        style: const TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spaceSm),
-                    Text(
-                      title.title,
-                      style: const TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spaceXs),
-                    Text(
-                      '${title.year}',
-                      style: const TextStyle(color: AppTheme.mutedText),
-                    ),
-                    const SizedBox(height: AppTheme.spaceSm),
-                    Text(
-                      title.synopsis,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppTheme.mutedText,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          _buildHeader(),
           const SizedBox(height: AppTheme.spaceMd),
 
           OutlinedButton.icon(
-            onPressed: _toggleWatchlist,
+            onPressed: inWatchlist ? _removeFromWatchlist : _addToWatchlist,
             icon: Icon(inWatchlist ? Icons.bookmark_remove : Icons.add),
             label: Text(
               inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist',
@@ -195,37 +139,13 @@ class _TitleDetailsScreenState extends State<TitleDetailsScreen> {
           // movie: "Mark as Watched" until watched, then the watched date
           if (title.isMovie && record == null)
             FilledButton(
-              onPressed: () => _handle(
+              onPressed: () => _showErrorOrRefresh(
                 widget.viewingService.markMovieWatched(_id),
               ), // V1, V2
               child: const Text('Mark as Watched'),
             ),
           if (title.isMovie && record != null)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTheme.spaceMd,
-                vertical: AppTheme.spaceSm,
-              ),
-              decoration: BoxDecoration(
-                color: AppTheme.card,
-                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                border: Border.all(color: AppTheme.border),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.check, color: AppTheme.success, size: 18),
-                  const SizedBox(width: AppTheme.spaceXs),
-                  Flexible(
-                    child: Text(
-                      'Watched on ${formatDate(record.watchedAt)}',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _buildWatchedDate(record),
 
           // tv: progress
           if (!title.isMovie)
@@ -240,19 +160,115 @@ class _TitleDetailsScreenState extends State<TitleDetailsScreen> {
           if (record != null) _buildOpinion(record),
 
           // tv: episodes
-          if (!title.isMovie) ...[
-            const SizedBox(height: AppTheme.spaceLg),
+          const SizedBox(height: AppTheme.spaceLg),
+          if (!title.isMovie)
             EpisodeChecklistSection(
               show: title,
               viewingService: widget.viewingService,
               onChanged: _refresh,
             ),
-          ],
         ],
       ),
     );
   }
 
+  // poster on the left, title info on the right
+  Widget _buildHeader() {
+    final title = widget.title;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PosterImage(
+          assetPath: title.posterAsset,
+          width: 110,
+          height: 165,
+        ),
+        const SizedBox(width: AppTheme.spaceMd),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.spaceSm,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: AppTheme.card,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                  border: Border.all(color: AppTheme.border),
+                ),
+                child: Text(
+                  title.isMovie ? 'MOVIE' : 'TV',
+                  style: const TextStyle(
+                    color: AppTheme.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppTheme.spaceSm),
+              Text(
+                title.title,
+                style: const TextStyle(
+                  color: AppTheme.textPrimary,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppTheme.spaceXs),
+              Text(
+                '${title.year}',
+                style: const TextStyle(color: AppTheme.mutedText),
+              ),
+              const SizedBox(height: AppTheme.spaceSm),
+              Text(
+                title.synopsis,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppTheme.mutedText,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWatchedDate(ViewingRecord record) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spaceMd,
+        vertical: AppTheme.spaceSm,
+      ),
+      decoration: BoxDecoration(
+        color: AppTheme.card,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.check, color: AppTheme.success, size: 18),
+          const SizedBox(width: AppTheme.spaceXs),
+          Flexible(
+            child: Text(
+              'Watched on ${formatDate(record.watchedAt)}',
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // stars, saved review, and the button to the review editor
   Widget _buildOpinion(ViewingRecord record) {
     final rating = record.opinion?.rating;
     final review = record.opinion?.review;
@@ -281,10 +297,8 @@ class _TitleDetailsScreenState extends State<TitleDetailsScreen> {
               ),
           ],
         ),
-        if (review != null) ...[
-          const SizedBox(height: AppTheme.spaceSm),
-          Text(review),
-        ],
+        const SizedBox(height: AppTheme.spaceSm),
+        if (review != null) Text(review),
         const SizedBox(height: AppTheme.spaceSm),
         SizedBox(
           width: double.infinity,

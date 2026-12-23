@@ -42,22 +42,17 @@ class PosterImage extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(color: AppTheme.border),
       ),
-      // FittedBox shrinks the content so it fits small thumbnails too
-      child: const FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Padding(
-          padding: EdgeInsets.all(AppTheme.spaceSm),
-          child: Column(
-            children: [
-              Icon(Icons.movie_outlined, color: AppTheme.mutedText, size: 28),
-              SizedBox(height: AppTheme.spaceXs),
-              Text(
-                'No artwork',
-                style: TextStyle(color: AppTheme.mutedText, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.movie_outlined, color: AppTheme.mutedText, size: 28),
+          // small thumbnails only have room for the icon
+          if (width >= 100)
+            const Text(
+              'No artwork',
+              style: TextStyle(color: AppTheme.mutedText, fontSize: 12),
+            ),
+        ],
       ),
     );
   }
