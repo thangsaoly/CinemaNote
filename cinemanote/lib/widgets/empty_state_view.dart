@@ -22,27 +22,26 @@ class EmptyStateView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        padding: const EdgeInsets.all(24),
         child: Column(
           children: [
             Icon(icon, size: 48, color: AppTheme.mutedText),
-            const SizedBox(height: AppTheme.spaceMd),
+            const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: AppTheme.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: AppTheme.spaceSm),
+            const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppTheme.mutedText),
             ),
-            const SizedBox(height: AppTheme.spaceLg),
+            const SizedBox(height: 24),
             if (actionLabel != null)
               FilledButton(onPressed: onAction, child: Text(actionLabel!)),
           ],

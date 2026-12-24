@@ -23,12 +23,12 @@ class ViewingService {
   String? markMovieWatched(String titleId) {
     final title = _findTitle(titleId);
 
-    if (title == null) return 'Title not found.';              // V1
-    if (!title.isMovie) return 'Not a movie.';                 // V1
-    if (_records.containsKey(titleId)) return 'Already watched.'; // V1
+    if (title == null) return 'Title not found.';
+    if (!title.isMovie) return 'Not a movie.';
+    if (_records.containsKey(titleId)) return 'Already watched.';
 
-    _records[titleId] = ViewingRecord(media: title, watchedAt: now()); // V2
-    watchlist.remove(titleId);                                 // V2
+    _records[titleId] = ViewingRecord(media: title, watchedAt: now());
+    watchlist.remove(titleId);
     return null;
   }
 
@@ -38,23 +38,23 @@ class ViewingService {
     final show = _findTitle(showId);
     if (show == null) return 'Show not found.';
     final episode = show.findEpisode(episodeId);
-    if (episode == null) return 'Episode not found.';          // V3 + V4
+    if (episode == null) return 'Episode not found.';
 
     final record = _records[showId];
     if (record == null) {
-      // first tick creates the record; watchedAt = updatedAt = now
+      // first episode ticked, so create the record
       _records[showId] = ViewingRecord(
         media: show,
         watchedAt: now(),
         watchedEpisodes: {episode},
       );
     } else {
-      if (record.watchedEpisodes.contains(episode)) return null; // V5: no change
+      if (record.watchedEpisodes.contains(episode)) return null;
       record.watchedEpisodes.add(episode);
       record.updatedAt = now();
     }
 
-    if (isCompleted(showId)) watchlist.remove(showId);         // V8
+    if (isCompleted(showId)) watchlist.remove(showId);
     return null;
   }
 
@@ -66,13 +66,13 @@ class ViewingService {
 
     final record = _records[showId];
     if (record == null || !record.watchedEpisodes.contains(episode)) {
-      return null;                                             // V6: nothing to untick
+      return null;
     }
 
     record.watchedEpisodes.remove(episode);
     if (record.watchedEpisodes.isEmpty) {
-      _records.remove(showId);                                 // V10: record + opinion deleted
-      // V9: never re-added to the watchlist
+      // no episodes left, so the record and its review are deleted
+      _records.remove(showId);
     } else {
       record.updatedAt = now();
     }
@@ -84,9 +84,9 @@ class ViewingService {
     final record = _records[showId];
 
     if (show == null || record == null) return 0.0;
-    if (show.isMovie) return 1.0;                              // a marked movie is fully watched
-    if (show.episodeCount == 0) return 0.0;                    // V7
-    return record.watchedCount / show.episodeCount;            // V7
+    if (show.isMovie) return 1.0;
+    if (show.episodeCount == 0) return 0.0;
+    return record.watchedCount / show.episodeCount;
   }
 
   bool isCompleted(String titleId) {
@@ -95,8 +95,8 @@ class ViewingService {
 
     final record = _records[titleId];
     if (record == null) return false;
-    if (title.isMovie) return true;                            // movie completion rule
-    return title.episodeCount > 0 && record.watchedCount >= title.episodeCount; // V7
+    if (title.isMovie) return true;
+    return title.episodeCount > 0 && record.watchedCount >= title.episodeCount;
   }
 
   // Record
@@ -105,7 +105,7 @@ class ViewingService {
     return _records[titleId];
   }
 
-  /// Clears progress, dates and opinion so a title can be watched again.
+  // used when the user wants to rewatch a title
   void resetViewing(String titleId) {
     _records.remove(titleId);
   }
@@ -113,22 +113,21 @@ class ViewingService {
   // Opinion
 
   String? saveOpinion(String titleId, {int? rating, String? review}) {
-    if (_findTitle(titleId) == null) return 'Title not found.'; // V13
+    if (_findTitle(titleId) == null) return 'Title not found.';
     final record = _records[titleId];
-    if (record == null) return 'Mark it as watched first.';     // V13
+    if (record == null) return 'Mark it as watched first.';
 
-    // validate everything before changing anything (V14)
+    // check everything before saving
     if (rating != null && (rating < 1 || rating > 5)) {
-      return 'Rating must be between 1 and 5.';                 // V11
+      return 'Rating must be between 1 and 5.';
     }
 
-    var text = review?.trim();                                  // V12
+    var text = review?.trim();
     if (text != null && text.isEmpty) text = null;
     if (text != null && text.length > 500) {
       return 'Review must be 500 characters or fewer.';
     }
 
-    // sets rating and review together; null clears the field
     record.opinion = (rating == null && text == null)
         ? null
         : Opinion(rating: rating, review: text);
@@ -139,7 +138,7 @@ class ViewingService {
   void clearOpinion(String titleId) {
     final record = _records[titleId];
     if (record == null || record.opinion == null) return;
-    record.opinion = null;                                      // V15
+    record.opinion = null;
     record.updatedAt = now();
   }
 
@@ -147,7 +146,7 @@ class ViewingService {
 
   List<ViewingRecord> diary() {
     final records = _records.values.toList();
-    records.sort((a, b) => b.updatedAt.compareTo(a.updatedAt)); // V16: newest first
+    records.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return records;
   }
 }

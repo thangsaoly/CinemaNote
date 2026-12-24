@@ -1,7 +1,6 @@
 import 'package:cinemanote/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-/// Phase 0 stub — final polish lands in Track B.
 class TvProgressSection extends StatelessWidget {
   final int watchedCount;
   final int totalCount;
@@ -18,23 +17,17 @@ class TvProgressSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isEmpty = totalCount == 0; // V7: never Completed with 0 episodes
-    final safeWatched = isEmpty ? 0 : watchedCount;
-    final clampedProgress = isEmpty ? 0.0 : progress.clamp(0.0, 1.0);
-    final statusLabel = isEmpty
-        ? 'Unwatched'
-        : isCompleted
-            ? 'Completed'
-            : safeWatched > 0
-                ? 'Watching'
-                : 'Unwatched';
-    final statusColor = isEmpty
-        ? AppTheme.mutedText
-        : isCompleted
-            ? AppTheme.success
-            : safeWatched > 0
-                ? AppTheme.primary
-                : AppTheme.mutedText;
+    String status = 'Unwatched';
+    Color color = AppTheme.mutedText;
+
+    // a show with no episodes stays Unwatched
+    if (totalCount > 0 && isCompleted) {
+      status = 'Completed';
+      color = Colors.green;
+    } else if (watchedCount > 0) {
+      status = 'Watching';
+      color = AppTheme.primary;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,17 +36,17 @@ class TvProgressSection extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppTheme.spaceSm,
-                vertical: AppTheme.spaceXs,
+                horizontal: 8,
+                vertical: 4,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                border: Border.all(color: statusColor),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: color),
               ),
               child: Text(
-                statusLabel,
+                status,
                 style: TextStyle(
-                  color: statusColor,
+                  color: color,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -61,24 +54,24 @@ class TvProgressSection extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              '${(clampedProgress * 100).round()}%',
+              '${(progress * 100).round()}%',
               style: const TextStyle(color: AppTheme.mutedText, fontSize: 12),
             ),
           ],
         ),
-        const SizedBox(height: AppTheme.spaceSm),
+        const SizedBox(height: 8),
         Text(
-          '$safeWatched of $totalCount episodes',
-          style: const TextStyle(color: AppTheme.textSecondary),
+          '$watchedCount of $totalCount episodes',
+          style: const TextStyle(color: AppTheme.mutedText),
         ),
-        const SizedBox(height: AppTheme.spaceSm),
+        const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+          borderRadius: BorderRadius.circular(8),
           child: LinearProgressIndicator(
-            value: clampedProgress,
+            value: progress,
             minHeight: 8,
-            backgroundColor: AppTheme.border,
-            color: statusColor,
+            backgroundColor: AppTheme.card,
+            color: color,
           ),
         ),
       ],

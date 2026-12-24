@@ -1,5 +1,4 @@
 import 'package:cinemanote/model/media_type.dart';
-import 'package:cinemanote/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 // All / Movies / TV chips. "All" is null.
@@ -16,7 +15,7 @@ class MediaTypeFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: AppTheme.spaceSm,
+      spacing: 8,
       children: [
         _chip('All', null),
         _chip('Movies', MediaType.movie),

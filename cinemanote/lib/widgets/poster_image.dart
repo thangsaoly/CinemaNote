@@ -40,7 +40,6 @@ class PosterImage extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.card,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: AppTheme.border),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

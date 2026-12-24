@@ -4,13 +4,13 @@ import 'package:cinemanote/model/media_type.dart';
 class MediaTitle {
 
   // fields
-  final String id;        // unique slug, e.g. "tt0068646"
+  final String id; // e.g. "parasite-2019"
   final String title;
   final MediaType type;
   final int year;
   final String synopsis;
-  final String? posterAsset;      // null → show placeholder
-  final List<Episode> episodes;   // empty for movies
+  final String? posterAsset; // null shows the placeholder
+  final List<Episode> episodes; // empty for movies
 
   // Constructor
   MediaTitle({

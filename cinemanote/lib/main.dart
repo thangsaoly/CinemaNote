@@ -75,16 +75,15 @@ class _CinemaNoteAppState extends State<CinemaNoteApp> {
             mainAxisSize: MainAxisSize.min,
             children: [
               AppLogo(size: 104),
-              SizedBox(height: AppTheme.spaceLg),
+              SizedBox(height: 24),
               Text(
                 'CinemaNote',
                 style: TextStyle(
-                  color: AppTheme.textPrimary,
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              SizedBox(height: AppTheme.spaceLg),
+              SizedBox(height: 24),
               SizedBox(
                 width: 24,
                 height: 24,
@@ -102,31 +101,30 @@ class _CinemaNoteAppState extends State<CinemaNoteApp> {
       return Scaffold(
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(AppTheme.spaceLg),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(
                   Icons.error_outline,
                   size: 48,
-                  color: AppTheme.danger,
+                  color: Colors.redAccent,
                 ),
-                const SizedBox(height: AppTheme.spaceMd),
+                const SizedBox(height: 16),
                 const Text(
                   "Couldn't load catalogue",
                   style: TextStyle(
-                    color: AppTheme.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: AppTheme.spaceSm),
+                const SizedBox(height: 8),
                 const Text(
                   'Make sure assets/catalogue.json is available, then try again.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppTheme.mutedText),
                 ),
-                const SizedBox(height: AppTheme.spaceLg),
+                const SizedBox(height: 24),
                 FilledButton(
                   onPressed: _retry,
                   child: const Text('Try Again'),

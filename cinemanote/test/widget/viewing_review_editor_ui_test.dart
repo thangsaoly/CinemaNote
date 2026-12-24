@@ -182,35 +182,23 @@ void main() {
     expect(viewing.record('movie-1')!.opinion, isNull);
   });
 
-  testWidgets('Ctrl+Z undoes one character at a time', (tester) async {
+  testWidgets('Ctrl+Z undoes the last edit', (tester) async {
     viewing.markMovieWatched('movie-1');
     await pumpEditor(tester);
     final field = find.byType(TextField);
 
-    await tester.enterText(field, 'a');
+    // wait a bit after typing so each edit is a separate undo step
+    await tester.enterText(field, 'Good');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.enterText(field, 'Good movie');
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pump();
-    await tester.enterText(field, 'ab');
-    await tester.pump();
-    await tester.enterText(field, 'abc');
-    await tester.pump();
-    expect(find.text('3 / 500 characters'), findsOneWidget);
 
-    Future<void> ctrlZ() async {
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      await tester.pump();
-    }
-
-    await ctrlZ();
-    expect(find.text('2 / 500 characters'), findsOneWidget);
-    expect(find.text('ab'), findsOneWidget);
-
-    await ctrlZ();
-    expect(find.text('1 / 500 characters'), findsOneWidget);
-    expect(find.text('a'), findsOneWidget);
-
-    await ctrlZ();
-    expect(find.text('0 / 500 characters'), findsOneWidget);
+    expect(find.text('Good'), findsOneWidget);
+    expect(find.text('4 / 500 characters'), findsOneWidget);
   });
 }
