@@ -67,7 +67,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Discover')),
       body: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceMd),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -85,12 +85,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       ),
               ),
             ),
-            const SizedBox(height: AppTheme.spaceSm),
+            const SizedBox(height: 8),
             MediaTypeFilterBar(
               selectedType: _selectedType,
               onChanged: (type) => setState(() => _selectedType = type),
             ),
-            const SizedBox(height: AppTheme.spaceSm),
+            const SizedBox(height: 8),
             Expanded(
               child: results.isEmpty
                   ? EmptyStateView(
@@ -104,8 +104,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
-                            crossAxisSpacing: AppTheme.spaceMd,
-                            mainAxisSpacing: AppTheme.spaceMd,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
                             childAspectRatio: 0.55, // poster + 2 lines of text
                           ),
                       itemCount: results.length,
@@ -132,7 +132,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               height: double.infinity,
             ),
           ),
-          const SizedBox(height: AppTheme.spaceXs),
+          const SizedBox(height: 4),
           Text(title.title, maxLines: 1, overflow: TextOverflow.ellipsis),
           Text(
             '${title.year} · ${title.isMovie ? 'MOVIE' : 'TV'}',

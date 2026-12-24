@@ -3,7 +3,6 @@ import 'package:cinemanote/model/watchlist_entry.dart';
 import 'package:cinemanote/screens/title_details_screen.dart';
 import 'package:cinemanote/service/viewing_service.dart';
 import 'package:cinemanote/service/watchlist_service.dart';
-import 'package:cinemanote/theme/app_theme.dart';
 import 'package:cinemanote/utils/date_formatter.dart';
 import 'package:cinemanote/widgets/empty_state_view.dart';
 import 'package:cinemanote/widgets/media_type_filter_bar.dart';
@@ -62,7 +61,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Watchlist')),
       body: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceMd),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -70,7 +69,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
               selectedType: _selectedType,
               onChanged: (type) => setState(() => _selectedType = type),
             ),
-            const SizedBox(height: AppTheme.spaceSm),
+            const SizedBox(height: 8),
             Expanded(
               child: entries.isEmpty
                   ? _buildEmpty()

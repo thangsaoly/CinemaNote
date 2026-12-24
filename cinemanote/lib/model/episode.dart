@@ -1,5 +1,5 @@
 class Episode {
-  final String id; // e.g. "tt0068646-s1e1"
+  final String id; // e.g. "breaking-bad-2008-s1e1"
   final int season;
   final int episodeNumber;
   final String title;

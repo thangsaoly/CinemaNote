@@ -85,12 +85,11 @@ class EpisodeChecklistSection extends StatelessWidget {
         Text(
           'Episodes (${watched.length}/${show.episodeCount})',
           style: const TextStyle(
-            color: AppTheme.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: AppTheme.spaceSm),
+        const SizedBox(height: 8),
         if (episodes.isEmpty)
           const Text(
             'No episodes listed.',
@@ -100,13 +99,13 @@ class EpisodeChecklistSection extends StatelessWidget {
           for (final entry in bySeason.entries) ...[
             Padding(
               padding: const EdgeInsets.only(
-                top: AppTheme.spaceSm,
-                bottom: AppTheme.spaceXs,
+                top: 8,
+                bottom: 4,
               ),
               child: Text(
                 'Season ${entry.key}',
                 style: const TextStyle(
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.mutedText,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -121,12 +120,10 @@ class EpisodeChecklistSection extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
                 activeColor: AppTheme.primary,
-                checkColor: AppTheme.background,
                 title: Text(
                   '${episode.episodeNumber}. ${episode.title}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppTheme.textPrimary),
                 ),
               ),
           ],

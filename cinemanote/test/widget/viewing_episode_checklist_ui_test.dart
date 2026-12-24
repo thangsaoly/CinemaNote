@@ -62,7 +62,7 @@ Future<void> pumpChecklist(
       home: Scaffold(
         body: StatefulBuilder(
           builder: (context, setState) => SingleChildScrollView(
-            padding: const EdgeInsets.all(AppTheme.spaceMd),
+            padding: const EdgeInsets.all(16),
             child: EpisodeChecklistSection(
               show: show,
               viewingService: viewing,

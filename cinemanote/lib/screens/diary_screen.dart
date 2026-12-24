@@ -60,9 +60,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
               onAction: widget.onBrowseDiscover,
             )
           : ListView.separated(
-              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              padding: const EdgeInsets.all(16),
               itemCount: records.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppTheme.spaceSm),
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final record = records[index];
                 return _DiaryCard(
@@ -98,14 +98,13 @@ class _DiaryCard extends StatelessWidget {
     return Material(
       color: AppTheme.card,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        side: const BorderSide(color: AppTheme.border),
+        borderRadius: BorderRadius.circular(8),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(AppTheme.spaceSm),
+          padding: const EdgeInsets.all(8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -113,9 +112,9 @@ class _DiaryCard extends StatelessWidget {
                 assetPath: media.posterAsset,
                 width: 64,
                 height: 96,
-                borderRadius: AppTheme.radiusSm,
+                borderRadius: 8,
               ),
-              const SizedBox(width: AppTheme.spaceMd),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,21 +124,20 @@ class _DiaryCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: AppTheme.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: AppTheme.spaceXs),
+                    const SizedBox(height: 4),
                     Wrap(
-                      spacing: AppTheme.spaceSm,
-                      runSpacing: AppTheme.spaceXs,
+                      spacing: 8,
+                      runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           dateLabel,
                           style: const TextStyle(
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.mutedText,
                             fontSize: 12,
                           ),
                         ),
@@ -152,22 +150,22 @@ class _DiaryCard extends StatelessWidget {
                       ],
                     ),
                     if (opinion?.review != null) ...[
-                      const SizedBox(height: AppTheme.spaceXs),
+                      const SizedBox(height: 4),
                       Text(
                         '"${opinion!.review!}"',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: AppTheme.textSecondary,
+                          color: AppTheme.mutedText,
                           fontSize: 13,
                         ),
                       ),
                     ],
                     if (!media.isMovie) ...[
-                      const SizedBox(height: AppTheme.spaceXs),
+                      const SizedBox(height: 4),
                       Wrap(
-                        spacing: AppTheme.spaceSm,
-                        runSpacing: AppTheme.spaceXs,
+                        spacing: 8,
+                        runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
@@ -180,17 +178,17 @@ class _DiaryCard extends StatelessWidget {
                           if (isCompleted)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: AppTheme.spaceSm,
+                                horizontal: 8,
                                 vertical: 1,
                               ),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                                border: Border.all(color: AppTheme.success),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.green),
                               ),
                               child: const Text(
                                 'Completed',
                                 style: TextStyle(
-                                  color: AppTheme.success,
+                                  color: Colors.green,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
                                 ),
